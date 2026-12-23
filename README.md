@@ -5,6 +5,6 @@
 - ছবি: 300 × 300 px, JPG, 100 KB-এর কম
 - সিগনেচার: 300 × 80 px, JPG
 
-টুল: https://alamin18du.github.io/photo-signature-tool-300-300/
+টুল: https://alamin18du.github.io/photo-signature-tool/
 
 সব কাজ ব্রাউজারেই হয়, ছবি কোথাও পাঠানো হয় না।

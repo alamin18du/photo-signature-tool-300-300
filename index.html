@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ছবি ও সিগনেচার রিসাইজ</title>
+<meta name="claude:search" content="Bangla photo and signature resizer for online application forms. A person uploads a photo and a signature, drags and zooms to crop, and downloads a 300×300 JPG under 100 KB and a 300×80 JPG. White page with a yellow header and two side-by-side work panels. Also called a passport photo cropper, signature resizer or image compressor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f4f2);--soft:light-dark(#525b63,#b0b8bf);--line:light-dark(#c9ced2,#3b444c);--well:light-dark(#eceeef,#1c2329);--y:#ffd84a;--ok:light-dark(#0b6b45,#74d9a8);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Bangla","Noto Sans Bengali",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--y);color:#101418;padding:20px max(5vw,16px)}
+header>div,main{max-width:1100px;margin:auto}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:700}
+header p{margin-top:4px}
+main{padding:28px max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:44px clamp(24px,5vw,64px);align-items:start}
+@media(min-width:1220px){main{padding-inline:0}}
+section{display:grid;gap:14px}
+h2{font-size:24px;line-height:1.2;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+h2 span{font-size:16px;font-weight:500;color:var(--soft)}
+.stage{position:relative;box-shadow:0 0 0 1px var(--line);background:var(--well);border-radius:6px;overflow:hidden}
+#photo .stage{aspect-ratio:1;width:100%;max-width:400px}
+#sign .stage{aspect-ratio:300/80;width:100%}
+.stage.over{outline:3px solid #2f6fed}
+.stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.drop{position:absolute;inset:0;display:grid;place-items:center;align-content:end;cursor:pointer;border:2px dashed var(--line);border-radius:6px}
+.drop svg{position:absolute;inset:0;width:100%;height:100%;color:var(--line)}
+.drop b{position:relative;background:var(--y);color:#101418;border-radius:6px;padding:10px 18px;margin-bottom:16px}
+#sign .drop{align-content:center}#sign .drop b{margin:0}
+.guide{position:absolute;left:30%;top:4%;width:40%;height:52%;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 1px #0006;pointer-events:none}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tools{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:6em 1fr;align-items:center;gap:10px;min-height:44px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:light-dark(#101418,#ffd84a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,.pick{font:inherit;font-weight:500;line-height:1.2;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.pick:hover{border-color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:#2f6fed;flex:none}
+.out{display:grid;gap:12px;border-top:2px solid var(--ink);padding-top:14px}
+.res{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.res img{border:1px solid var(--line);max-width:100%;display:block}
+#photo .res img{width:120px;height:120px}
+.res strong{display:block;font-size:24px;line-height:1.2}
+.res p{color:var(--ok);font-weight:500}.res p.bad,.err{color:var(--bad);font-weight:500}
+.lim{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lim input{font:inherit;width:84px;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+.save{background:var(--y);color:#101418;border-color:var(--y);font-weight:700;font-size:18px;justify-content:center;min-height:52px}
+.note{color:var(--soft);font-size:15px}
+footer{padding:16px max(5vw,16px) 32px;text-align:center;color:var(--soft);font-size:15px}
+</style>
+<header><div><h1>ছবি ও সিগনেচার রিসাইজ</h1><p>আপলোড করুন, টেনে ঠিক জায়গায় বসান, ডাউনলোড করুন।</p></div></header>
+<main>
+<section id="photo" aria-labelledby="ph">
+<h2 id="ph">ছবি <span>300 × 300 px, 100 KB-এর কম</span></h2>
+<div class="stage">
+<canvas width="800" height="800" tabindex="0" role="img" aria-label="ছবির ক্রপ। টেনে বা তীর চিহ্ন দিয়ে সরান" hidden></canvas>
+<div class="guide" hidden></div>
+<label class="drop" for="photo-file"><svg viewBox="0 0 300 300" fill="currentColor" aria-hidden="true"><ellipse cx="150" cy="108" rx="46" ry="58"/><path d="M48 300c0-76 40-112 102-112s102 36 102 112z"/></svg><b>ছবি আপলোড করুন</b></label>
+</div>
+<input type="file" id="photo-file" accept="image/*">
+<p class="err" role="alert" hidden></p>
+<div class="tools" hidden>
+<label class="row">জুম<input type="range" id="photo-zoom" min="0" max="1" step="0.001"></label>
+<label class="row">সোজা করুন<input type="range" id="photo-tilt" min="-15" max="15" step="0.1"></label>
+<div class="btns"><button data-a="turn">90° ঘোরান</button><button data-a="fit">আগের মতো</button><label class="pick" for="photo-file">অন্য ছবি</label></div>
+<label class="check"><input type="checkbox" id="photo-guide" checked>মুখ বসানোর গাইড দেখান (ফাইলে আসবে না)</label>
+</div>
+<div class="out" hidden>
+<div class="res"><img alt="তৈরি হওয়া ছবি"><div><strong></strong><p role="status"></p></div></div>
+<label class="lim">সর্বোচ্চ <input type="number" id="photo-kb" min="5" max="2000" value="100" inputmode="numeric"> KB</label>
+<button class="save">ছবি ডাউনলোড</button><p class="note msg" role="status"></p>
+</div>
+</section>
+<section id="sign" aria-labelledby="sh">
+<h2 id="sh">সিগনেচার <span>300 × 80 px</span></h2>
+<div class="stage">
+<canvas width="1200" height="320" tabindex="0" role="img" aria-label="সিগনেচারের ক্রপ। টেনে বা তীর চিহ্ন দিয়ে সরান" hidden></canvas>
+<label class="drop" for="sign-file"><svg viewBox="0 0 300 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M22 56C40 10 58 8 52 34S34 66 48 54s18-26 26-18-8 24 4 18 14-22 22-14-4 20 10 12 M190 50c12-26 24-28 20-10s-8 20 4 10 14-18 20-8 6 12 44-6"/></svg><b>সিগনেচার আপলোড করুন</b></label>
+</div>
+<input type="file" id="sign-file" accept="image/*">
+<p class="err" role="alert" hidden></p>
+<p class="note tip">সাদা কাগজে কালো কলমে সই করে, আলোতে কাছ থেকে ছবি তুলুন।</p>
+<div class="tools" hidden>
+<label class="row">জুম<input type="range" id="sign-zoom" min="0" max="1" step="0.001"></label>
+<label class="row">সোজা করুন<input type="range" id="sign-tilt" min="-15" max="15" step="0.1"></label>
+<label class="check"><input type="checkbox" id="sign-clean" checked>কাগজের ছায়া মুছে সাদা করুন</label>
+<label class="row">কালি গাঢ়<input type="range" id="sign-ink" min="0" max="1" step="0.01" value="0.5"></label>
+<div class="btns"><button data-a="turn">90° ঘোরান</button><button data-a="fit">আগের মতো</button><label class="pick" for="sign-file">অন্য সিগনেচার</label></div>
+</div>
+<div class="out" hidden>
+<div class="res"><img alt="তৈরি হওয়া সিগনেচার" width="300" height="80"><div><strong></strong><p role="status"></p></div></div>
+<label class="lim">সর্বোচ্চ <input type="number" id="sign-kb" min="2" max="2000" value="60" inputmode="numeric"> KB</label>
+<button class="save">সিগনেচার ডাউনলোড</button><p class="note msg" role="status"></p>
+</div>
+</section>
+</main>
+<footer>সব কাজ আপনার ব্রাউজারেই হয়। ছবি কোথাও পাঠানো বা জমা রাখা হয় না।</footer>
+<script>
+{
+let dl=null;
+window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+// কাগজের আলো-ছায়া মেপে বাদ দেয়, শুধু কালি রাখে
+function clean(src,ink){
+  const w=src.width,h=src.height,out=mk(w,h),o=out.getContext('2d');
+  o.drawImage(src,0,0);
+  const im=o.getImageData(0,0,w,h),d=im.data,G=24,gh=Math.max(2,Math.round(G*h/w)),g=mk(G,gh),gx=g.getContext('2d'),gi=gx.createImageData(G,gh);
+  const lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+  for(let y=0;y<gh;y++)for(let x=0;x<G;x++){
+    const v=[],x0=x*w/G|0,x1=(x+1)*w/G|0,y0=y*h/gh|0,y1=(y+1)*h/gh|0,s=Math.max(1,(x1-x0)/14|0);
+    for(let b=y0;b<y1;b+=s)for(let a=x0;a<x1;a+=s)v.push(lum((b*w+a)*4));
+    v.sort((a,b)=>a-b);
+    const p=v.length?v[v.length*.85|0]:255,k=(y*G+x)*4;
+    gi.data[k]=gi.data[k+1]=gi.data[k+2]=p;gi.data[k+3]=255;
+  }
+  gx.putImageData(gi,0,0);
+  const b=mk(w,h),bx=b.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(g,0,0,w,h);
+  const bg=bx.getImageData(0,0,w,h).data,lo=.2-.12*ink,hi=.6-.35*ink,col=new Uint32Array(w),row=new Uint32Array(h);let n=0;
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+    const t=clamp((1-lum(i)/Math.max(30,bg[i])-lo)/(hi-lo),0,1),dark=1-.55*ink;
+    for(let c=0;c<3;c++)d[i+c]=255*(1-t)+d[i+c]*dark*t;
+    if(t>.5){col[x]++;row[y]++;n++}
+  }
+  o.putImageData(im,0,0);
+  const edge=(a,q)=>{let s=0,i=0;for(;i<a.length&&(s+=a[i])<n*q;i++);return i};
+  const box=n>40?{x0:edge(col,.002),x1:edge(col,.998),y0:edge(row,.002),y1:edge(row,.998)}:null;
+  return{img:out,box};
+}
+
+function panel(id,W,H,isSign){
+  const root=document.getElementById(id),q=s=>root.querySelector(s),el=s=>document.getElementById(id+'-'+s);
+  const cv=q('canvas'),ctx=cv.getContext('2d'),stage=q('.stage'),zoom=el('zoom'),tilt=el('tilt'),kb=el('kb'),err=q('.err'),msg=q('.msg');
+  let src=null,img=null,box=null,ox=0,oy=0,blob=null,url='',timer=0,job=0;
+  const key='resize-'+id+'-kb';
+  try{const v=localStorage.getItem(key);if(v)kb.value=v}catch{}
+
+  const geo=()=>{
+    const r=tilt.value*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r)),fw=W*c+H*s,fh=W*s+H*c;
+    const cover=Math.max(fw/img.width,fh/img.height),contain=Math.min(fw/img.width,fh/img.height);
+    const lo=isSign?contain*.6:cover,hi=cover*(isSign?8:5);
+    return{r,fw,fh,lo,hi,s:lo*(hi/lo)**+zoom.value};
+  };
+  const setScale=s=>{const g=geo();zoom.value=clamp(Math.log(s/g.lo)/Math.log(g.hi/g.lo),0,1)};
+  function limit(g){
+    const c=Math.cos(g.r),s=Math.sin(g.r),iw=img.width*g.s,ih=img.height*g.s;
+    const mx=isSign?iw/2:Math.max(0,(iw-g.fw)/2),my=isSign?ih/2:Math.max(0,(ih-g.fh)/2);
+    const u=clamp(ox*c+oy*s,-mx,mx),v=clamp(-ox*s+oy*c,-my,my);
+    ox=u*c-v*s;oy=u*s+v*c;
+  }
+  function paint(x,k){
+    const g=geo();limit(g);
+    x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,W*k,H*k);
+    x.imageSmoothingQuality='high';
+    x.translate((W/2+ox)*k,(H/2+oy)*k);x.rotate(g.r);x.scale(g.s*k,g.s*k);
+    x.drawImage(img,-img.width/2,-img.height/2);
+  }
+  function draw(){
+    if(!img)return;
+    paint(ctx,cv.width/W);
+    clearTimeout(timer);timer=setTimeout(render,140);
+  }
+  async function render(){
+    const me=++job;
+    let c=mk(W*4,H*4);paint(c.getContext('2d'),4);
+    for(const k of[2,1]){const n=mk(W*k,H*k),x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,n.width,n.height);c=n}
+    const max=Math.max(1,+kb.value||(isSign?60:100))*1000;let b=null;
+    for(const ql of[.95,.9,.84,.76,.66,.55,.42,.3,.18,.08]){
+      b=await new Promise(r=>c.toBlob(r,'image/jpeg',ql));
+      if(me!==job)return;
+      if(b&&b.size<max)break;
+    }
+    if(!b)return fail('ফাইল তৈরি করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।');
+    blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+    q('.res img').src=url;
+    q('.res strong').textContent=(b.size/1000).toFixed(1)+' KB';
+    const ok=b.size<max,p=q('.res p');p.className=ok?'':'bad';
+    p.textContent=ok?`${W} × ${H} px, JPG, মাপ ঠিক আছে`:'এত কম KB-তে সম্ভব নয়, সীমা একটু বাড়ান';
+  }
+  function fail(t){err.textContent=t;err.hidden=!t}
+  function prep(){
+    if(isSign){const r=clean(src,+el('ink').value);box=r.box;img=el('clean').checked?r.img:src}else img=src;
+  }
+  function fit(){
+    tilt.value=0;ox=oy=0;zoom.value=0;
+    if(isSign&&box){
+      setScale(Math.min(W*.92/(box.x1-box.x0+1),H*.84/(box.y1-box.y0+1)));
+      const s=geo().s;ox=(img.width/2-(box.x0+box.x1)/2)*s;oy=(img.height/2-(box.y0+box.y1)/2)*s;
+    }else if(isSign)setScale(Math.min(W/img.width,H/img.height));
+    draw();
+  }
+  async function load(f){
+    if(!f)return;fail('');msg.textContent='';
+    const u=URL.createObjectURL(f),i=new Image();
+    try{i.src=u;await i.decode();if(!i.naturalWidth)throw 0}
+    catch{URL.revokeObjectURL(u);return fail('এই ফাইলটি খোলা যাচ্ছে না। JPG বা PNG ছবি দিন।')}
+    const k=Math.min(1,(isSign?1600:2400)/Math.max(i.naturalWidth,i.naturalHeight));
+    src=mk(i.naturalWidth*k,i.naturalHeight*k);
+    const x=src.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,src.width,src.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,src.width,src.height);
+    URL.revokeObjectURL(u);
+    prep();
+    cv.hidden=q('.tools').hidden=q('.out').hidden=false;q('.drop').hidden=true;
+    if(q('.tip'))q('.tip').hidden=true;
+    if(q('.guide'))q('.guide').hidden=!el('guide').checked;
+    fit();
+  }
+  el('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+  stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('over')});
+  stage.addEventListener('dragleave',()=>stage.classList.remove('over'));
+  stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');load(e.dataTransfer.files[0])});
+
+  const zoomBy=f=>{const a=geo().s;setScale(a*f);const r=geo().s/a;ox*=r;oy*=r;draw()};
+  let last=+zoom.value;
+  zoom.addEventListener('pointerdown',()=>last=geo().s);
+  zoom.addEventListener('keydown',()=>last=geo().s);
+  zoom.addEventListener('input',()=>{const s=geo().s,r=last>0?s/last:1;ox*=r;oy*=r;last=s;draw()});
+  tilt.addEventListener('input',draw);
+  const pts=new Map(),gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+  cv.addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId);if(!p)return;
+    const k=W/cv.clientWidth/pts.size,g=pts.size===2?gap():0;
+    ox+=(e.clientX-p.x)*k;oy+=(e.clientY-p.y)*k;p.x=e.clientX;p.y=e.clientY;
+    if(g>0)zoomBy(gap()/g);else draw();
+  });
+  for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>pts.delete(e.pointerId));
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015))},{passive:false});
+  cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(m){e.preventDefault();ox+=m[0];oy+=m[1];draw()}});
+  q('[data-a=fit]').addEventListener('click',fit);
+  q('[data-a=turn]').addEventListener('click',()=>{
+    const n=mk(src.height,src.width),x=n.getContext('2d');x.translate(n.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);src=n;prep();fit();
+  });
+  el('guide')?.addEventListener('change',e=>q('.guide').hidden=!e.target.checked);
+  let wait=0;
+  for(const n of['clean','ink'])el(n)?.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(src){prep();draw()}},60)});
+  kb.addEventListener('input',()=>{try{localStorage.setItem(key,kb.value)}catch{}if(img)render()});
+  q('.save').addEventListener('click',async()=>{
+    if(!blob)return;
+    if(!window.claude){const l=document.createElement('a');l.href=url;l.download=isSign?'signature_300x80.jpg':'photo_300x300.jpg';document.body.append(l);l.click();l.remove();msg.textContent='ডাউনলোড শুরু হয়েছে।';return}
+    if(!dl){msg.textContent='এখানে সরাসরি ডাউনলোড হচ্ছে না। উপরের তৈরি ছবিটি চেপে ধরে (কম্পিউটারে রাইট ক্লিক করে) সেভ করুন।';return}
+    try{await dl.save({filename:isSign?'signature_300x80.jpg':'photo_300x300.jpg',data:blob});msg.textContent='ডাউনলোডের জন্য পাঠানো হয়েছে।'}
+    catch{msg.textContent='ডাউনলোড হয়নি। আবার চাপুন, অথবা তৈরি ছবিটি চেপে ধরে সেভ করুন।'}
+  });
+}
+panel('photo',300,300,false);
+panel('sign',300,80,true);
+}
+</script>
+</body>
+</html>
